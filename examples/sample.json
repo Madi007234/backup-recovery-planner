@@ -1,0 +1,28 @@
+{
+  "services": [
+    {
+      "name": "database",
+      "backup_age_hours": 2,
+      "size_gb": 40,
+      "restore_gb_per_hour": 20,
+      "validation_hours": 0.5,
+      "rpo": 1,
+      "rto": 3,
+      "mtd": 8,
+      "depends_on": []
+    },
+    {
+      "name": "api",
+      "backup_age_hours": 0.5,
+      "size_gb": 10,
+      "restore_gb_per_hour": 10,
+      "validation_hours": 0.25,
+      "rpo": 1,
+      "rto": 3,
+      "mtd": 6,
+      "depends_on": [
+        "database"
+      ]
+    }
+  ]
+}
