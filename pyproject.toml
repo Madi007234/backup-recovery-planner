@@ -1,6 +1,6 @@
 [project]
 name = "backup-recovery-planner"
-version = "0.2.0"
+version = "0.3.0"
 description = "Scenario-based recovery readiness and critical-path estimation."
 requires-python = ">=3.10"
 [tool.setuptools.packages.find]

@@ -23,6 +23,19 @@
       "depends_on": [
         "database"
       ]
+    },
+    {
+      "name": "portal",
+      "backup_age_hours": 0.25,
+      "size_gb": 12,
+      "restore_gb_per_hour": 12,
+      "validation_hours": 0.25,
+      "rpo": 1,
+      "rto": 5,
+      "mtd": 7,
+      "depends_on": [
+        "api"
+      ]
     }
   ]
 }

@@ -1,96 +1,59 @@
 # Backup Recovery Planner
 
-Scenario-based recovery readiness and critical-path estimation.
+Estimate when services can return after an outage, using restore throughput, validation time and service dependencies. The report compares each service with its RPO, RTO and MTD.
 
-**Python 3.10+ · No runtime dependencies · Offline-first · JSON / CSV / Markdown / HTML**
+Python 3.10 or newer. No `pip install` step or external services are needed.
 
-## Why use it?
+## Run it
 
-Evaluate RPO, RTO and MTD per service; account for dependency ordering and restore bandwidth; report recovery finish time, data loss window, and priority gaps.
+Clone the repository or select **Code > Download ZIP** on GitHub and extract it. Open the directory containing `app.py`. If using Git, run:
 
-## Quick start
-
-```bash
+```text
 git clone https://github.com/Madi007234/backup-recovery-planner.git
 cd backup-recovery-planner
-python app.py examples/sample.json
-python app.py examples/sample.json --format html --output report.html
 ```
 
-Open `report.html` in any browser. The report includes summary metrics and a searchable table; it requires no server or JavaScript libraries.
+**Windows, PowerShell**
 
-## Example input
-
-```json
-{
-  "services": [
-    {
-      "name": "database",
-      "backup_age_hours": 2,
-      "size_gb": 40,
-      "restore_gb_per_hour": 20,
-      "validation_hours": 0.5,
-      "rpo": 1,
-      "rto": 3,
-      "mtd": 8,
-      "depends_on": []
-    },
-    {
-      "name": "api",
-      "backup_age_hours": 0.5,
-      "size_gb": 10,
-      "restore_gb_per_hour": 10,
-      "validation_hours": 0.25,
-      "rpo": 1,
-      "rto": 3,
-      "mtd": 6,
-      "depends_on": [
-        "database"
-      ]
-    }
-  ]
-}
+```powershell
+py -3 --version
+py -3 app.py examples/sample.json
+py -3 app.py examples/sample.json --format html --output report.html
+py -3 -m unittest discover -s tests -v
 ```
 
-## CLI reference
+If `py` is unavailable but `python --version` shows Python 3.10 or newer, use `python` in place of `py -3`.
 
-| Option | Purpose |
-| --- | --- |
-| `FILE` | JSON input with the structure shown above |
-| `--format json\|csv\|markdown\|html` | Select format (default JSON) |
-| `--output PATH` | Write locally instead of printing |
-| `--strict` | Exit 2 when actionable findings exist; invalid input exits 1 |
-
-## Architecture
-
-```mermaid
-flowchart LR
-    A[JSON input] --> B[Domain validation]
-    B --> C[Analysis engine]
-    C --> D[Structured result]
-    D --> E[JSON / CSV / Markdown / HTML]
-```
-
-`app.py` handles arguments, `backup_recovery_planner/engine.py` owns domain rules, `reporting.py` renders results, and `tests/` exercises correctness and failure cases.
-
-## Example report
-
-[Open the generated demonstration report](examples/demo.html) (download and open locally). All example data is synthetic.
-
-## Development
+**Linux and macOS, Terminal**
 
 ```bash
-python -m unittest discover -s tests -v
+python3 --version
+python3 app.py examples/sample.json
+python3 app.py examples/sample.json --format html --output report.html
+python3 -m unittest discover -s tests -v
 ```
 
-## Assumptions and limitations
+Open `report.html` directly in a browser. For the other exports, use `--format csv` or `--format markdown`. Without `--output`, the program prints the report. With `--strict`, it exits 2 for actionable findings. Invalid input exits 1.
 
-A scenario estimate, not a guarantee. Shared bottlenecks and parallel resource contention are not modeled. Recovery time must be validated in real restore drills.
+## Try the sample
 
-## Contributing
+The example's longest recovery chain is `database -> api -> portal`, with an estimated finish at 5 hours. The report shows start time, the dependency each service waits on, and hours over MTD. JSON includes a `critical_path` list. If dependencies finish at the same time, the first dependency listed is shown. RPO means the accepted age of the data, RTO the target time to restore service, and MTD the maximum tolerable downtime.
 
-Open an issue describing a reproducible example, expected result, and actual result. Add a test for domain changes; never include credentials or private data.
+See [sample input](examples/sample.json) and [example HTML output](examples/demo.html). To use your own data, copy the sample JSON and edit the copy.
 
-## Project status
+## Limits
 
-Version 0.2.0 is an educational, AI-assisted portfolio prototype. It is not a certified or production-grade product. Test on representative inputs before use.
+Independent restores are assumed to run in parallel. Shared restore infrastructure, bandwidth contention and operational delays are not modeled. Compare estimates with a real restore drill.
+
+## Запуск на русском
+
+Оценивает время восстановления сервисов по скорости переноса данных, времени проверок и зависимостям. Отчёт сравнивает результат с RPO, RTO и MTD.
+
+1. Установи Python 3.10 или новее. Скачай репозиторий через **Code > Download ZIP**, распакуй его и открой терминал в папке с `app.py`.
+2. В Windows выполни `py -3 app.py examples/sample.json`. В Linux и macOS выполни `python3 app.py examples/sample.json`.
+3. Для отчёта в браузере допиши `--format html --output report.html` и открой файл `report.html`. Интернет и отдельный сервер не нужны.
+4. Для тестов в Windows выполни `py -3 -m unittest discover -s tests -v`. В Linux и macOS выполни `python3 -m unittest discover -s tests -v`.
+
+В примере самая длинная цепочка `database -> api -> portal` занимает 5 часов. Для каждого сервиса видно время начала, какую зависимость он ждёт и на сколько часов превышает MTD. При одинаковом времени завершения отображается первая указанная зависимость.
+
+Независимые сервисы восстанавливаются параллельно. Общие ограничения оборудования или канала связи не моделируются. Проверь оценки на практическом восстановлении.
